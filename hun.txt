@@ -1,0 +1,102 @@
+--// GUI Auto Farm + Key System //--
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- T?o GUI
+local screenGui = Instance.new("ScreenGui", playerGui)
+screenGui.Name = "AutoFarmGui"
+screenGui.ResetOnSpawn = false
+
+local frame = Instance.new("Frame", screenGui)
+frame.Size = UDim2.new(0, 300, 0, 160)
+frame.Position = UDim2.new(0.5, -150, 0.5, -80)
+frame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1, 0, 0, 30)
+title.Position = UDim2.new(0, 0, 0, 5)
+title.BackgroundTransparency = 1
+title.Text = "AUTO FARM - Nh?p Key"
+title.TextColor3 = Color3.new(1, 1, 1)
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 20
+
+local textBox = Instance.new("TextBox", frame)
+textBox.Size = UDim2.new(1, -20, 0, 30)
+textBox.Position = UDim2.new(0, 10, 0, 40)
+textBox.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+textBox.TextColor3 = Color3.new(1, 1, 1)
+textBox.Font = Enum.Font.SourceSans
+textBox.TextSize = 18
+textBox.PlaceholderText = "Nh?p key t?i dây..."
+
+local button = Instance.new("TextButton", frame)
+button.Size = UDim2.new(1, -20, 0, 40)
+button.Position = UDim2.new(0, 10, 0, 85)
+button.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+button.TextColor3 = Color3.new(1, 1, 1)
+button.Font = Enum.Font.SourceSansBold
+button.TextSize = 20
+button.Text = "Kích ho?t Auto Farm"
+
+local statusLabel = Instance.new("TextLabel", frame)
+statusLabel.Size = UDim2.new(1, 0, 0, 30)
+statusLabel.Position = UDim2.new(0, 0, 0, 130)
+statusLabel.BackgroundTransparency = 1
+statusLabel.Text = ""
+statusLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
+statusLabel.Font = Enum.Font.SourceSans
+statusLabel.TextSize = 18
+
+-- Thi?t l?p key dúng
+local correctKey = "helocunvip"
+local autoFarmEnabled = false
+
+-- Hàm Auto Farm
+local function autoFarm()
+	local character = player.Character or player.CharacterAdded:Wait()
+	local hrp = character:WaitForChild("HumanoidRootPart")
+	local farmPosition = CFrame.new(1000, 10, 1000) -- Thay b?ng v? trí quái b?n mu?n farm
+	local attackEventName = "Attack" -- Thay tên dúng n?u game s? d?ng tên khác
+
+	while autoFarmEnabled do
+		wait(math.random(1, 2))
+		if hrp then
+			hrp.CFrame = farmPosition
+		end
+		wait(1)
+		local attackEvent = ReplicatedStorage:FindFirstChild(attackEventName)
+		if attackEvent then
+			attackEvent:FireServer()
+		end
+		wait(math.random(1, 2))
+	end
+end
+
+-- Anti Kick/Teleport (don gi?n)
+player.OnTeleport:Connect(function(state)
+	if state == Enum.TeleportState.InProgress then
+		warn("Phát hi?n teleport, gi? k?t n?i...")
+	end
+end)
+
+-- Kích ho?t khi b?m nút
+button.MouseButton1Click:Connect(function()
+	local inputKey = textBox.Text
+	if inputKey == correctKey then
+		if not autoFarmEnabled then
+			autoFarmEnabled = true
+			button.Text = "Ðang Auto Farm..."
+			statusLabel.Text = "? Ðã kích ho?t!"
+			spawn(autoFarm)
+		end
+	else
+		statusLabel.Text = "? Key sai! Vui lòng th? l?i."
+	end
+end)
